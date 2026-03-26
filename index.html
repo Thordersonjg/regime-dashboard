@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regime Dashboard</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+         background: #0d1117; color: #c9d1d9; min-height: 100vh;
+         display: flex; flex-direction: column; align-items: center; padding: 2rem; }
+  h1 { font-size: 1.8rem; margin-bottom: 1.5rem; color: #f0f6fc; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+          gap: 1rem; max-width: 900px; width: 100%; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+          padding: 1.5rem; text-align: center; }
+  .card h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;
+             color: #8b949e; margin-bottom: 0.75rem; }
+  .card .value { font-size: 2rem; font-weight: 700; }
+  .regime-badge { display: inline-block; padding: 0.4rem 1.2rem; border-radius: 20px;
+                  font-size: 1.4rem; font-weight: 700; text-transform: uppercase; }
+  .bull { background: #0d4429; color: #3fb950; border: 1px solid #238636; }
+  .chop { background: #3d2e00; color: #d29922; border: 1px solid #9e6a03; }
+  .bear { background: #490202; color: #f85149; border: 1px solid #da3633; }
+  .confidence { font-size: 1.1rem; color: #8b949e; margin-top: 0.5rem; }
+  .signals { display: flex; justify-content: center; gap: 1rem; margin-top: 0.75rem; }
+  .signals span { font-size: 0.85rem; padding: 0.2rem 0.6rem; border-radius: 6px; }
+  .sig-bull { background: #0d4429; color: #3fb950; }
+  .sig-bear { background: #490202; color: #f85149; }
+  .sig-neutral { background: #1c1e24; color: #8b949e; }
+  .positive { color: #3fb950; }
+  .negative { color: #f85149; }
+  .refresh { font-size: 0.75rem; color: #484f58; margin-top: 1.5rem; }
+  footer { margin-top: auto; padding-top: 2rem; font-size: 0.8rem; color: #484f58; }
+  footer a { color: #58a6ff; text-decoration: none; }
+  .error { color: #f85149; text-align: center; padding: 2rem; }
+</style>
+</head>
+<body>
+<h1>Regime Market Dashboard</h1>
+<div class="grid" id="dashboard">
+  <div class="card" style="grid-column: 1 / -1;" id="regime-card">
+    <h2>Market Regime</h2>
+    <div id="regime-badge" class="regime-badge">Loading...</div>
+    <div id="confidence" class="confidence"></div>
+    <div id="signals" class="signals"></div>
+  </div>
+  <div class="card"><h2>Bitcoin</h2>
+    <div class="value" id="btc-price">--</div>
+    <div id="btc-change"></div></div>
+  <div class="card"><h2>Ethereum</h2>
+    <div class="value" id="eth-price">--</div>
+    <div id="eth-change"></div></div>
+  <div class="card"><h2>Fear & Greed</h2>
+    <div class="value" id="fear-greed">--</div>
+    <div id="fg-label" style="color:#8b949e; font-size:0.9rem;"></div></div>
+</div>
+<div class="refresh" id="refresh">Auto-refreshes every 60s</div>
+<footer>Powered by <a href="https://getregime.com" target="_blank">Regime</a> -- getregime.com</footer>
+
+<script>
+const API = 'https://getregime.com/api/v1';
+
+function fmt(n) { return n >= 1000 ? `$${n.toLocaleString('en-US', {maximumFractionDigits: 0})}` : `$${n.toFixed(2)}`; }
+
+function fgLabel(val) {
+  if (val <= 25) return 'Extreme Fear';
+  if (val <= 45) return 'Fear';
+  if (val <= 55) return 'Neutral';
+  if (val <= 75) return 'Greed';
+  return 'Extreme Greed';
+}
+
+async function fetchData() {
+  try {
+    const [regimeRes, overviewRes] = await Promise.all([
+      fetch(`${API}/market/regime`),
+      fetch(`${API}/market/overview`)
+    ]);
+    const regime = await regimeRes.json();
+    const overview = await overviewRes.json();
+
+    const badge = document.getElementById('regime-badge');
+    badge.textContent = regime.regime;
+    badge.className = `regime-badge ${regime.regime}`;
+    document.getElementById('confidence').textContent = `${(regime.confidence * 100).toFixed(0)}% confidence`;
+
+    const s = regime.signalSummary;
+    document.getElementById('signals').innerHTML =
+      `<span class="sig-bull">${s.bullish} Bullish</span>` +
+      `<span class="sig-neutral">${s.neutral} Neutral</span>` +
+      `<span class="sig-bear">${s.bearish} Bearish</span>`;
+
+    document.getElementById('btc-price').textContent = fmt(overview.btc.price);
+    const btcCls = overview.btc.priceChange24hPct >= 0 ? 'positive' : 'negative';
+    document.getElementById('btc-change').innerHTML =
+      `<span class="${btcCls}">${overview.btc.priceChange24hPct >= 0 ? '+' : ''}${overview.btc.priceChange24hPct.toFixed(1)}%</span>`;
+
+    document.getElementById('eth-price').textContent = fmt(overview.eth.price);
+    const ethCls = overview.eth.priceChange24hPct >= 0 ? 'positive' : 'negative';
+    document.getElementById('eth-change').innerHTML =
+      `<span class="${ethCls}">${overview.eth.priceChange24hPct >= 0 ? '+' : ''}${overview.eth.priceChange24hPct.toFixed(1)}%</span>`;
+
+    const fg = overview.fearGreedIndex;
+    document.getElementById('fear-greed').textContent = fg;
+    document.getElementById('fg-label').textContent = fgLabel(fg);
+
+    document.getElementById('refresh').textContent =
+      `Last updated: ${new Date().toLocaleTimeString()} -- refreshes every 60s`;
+  } catch (e) {
+    document.getElementById('refresh').innerHTML = `<span class="error">Failed to fetch -- retrying...</span>`;
+  }
+}
+
+fetchData();
+setInterval(fetchData, 60_000);
+</script>
+</body>
+</html>
