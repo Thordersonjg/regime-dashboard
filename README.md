@@ -38,11 +38,26 @@ It's a single HTML file — fork it and make it yours. Add more endpoints:
 - `/api/v1/intelligence/brief` — full intelligence synthesis (Pro tier)
 - `/api/v1/signals/all` — strategy signals from live candle analysis (Pro tier)
 
-## Regime API
+## Regime API tiers
 
-- **Free**: 30 req/min, regime + overview + assets
-- **Pro** ($99/mo): Real-time, signals, intelligence, alerts
-- **Docs**: [getregime.com/quickstart](https://getregime.com/quickstart)
+| Tier | Rate limit | What you get | Price |
+|------|-----------|--------------|-------|
+| **Free** | 10 req/min | Regime + market overview + BTC/ETH snapshots (15-min delayed). No card. | $0 |
+| **Pro** | 120 req/min | Real-time, all 20+ assets, strategy signals, intelligence briefs, regime-shift webhooks | $49/mo |
+| **Institutional** | 1000 req/min | Everything in Pro + historical data + priority support | $149/mo |
+
+**Get a free API key** (no card): [getregime.com](https://getregime.com) · Docs: [getregime.com/quickstart](https://getregime.com/quickstart) · npm: `npm install getregime`
+
+Running Freqtrade? [**freqtrade-regime-filter**](https://github.com/Thordersonjg/freqtrade-regime-filter) emails you a free auto-provisioned key plus a drop-in strategy.
+
+## Regime open-source toolkit
+
+- [freqtrade-regime-filter](https://github.com/Thordersonjg/freqtrade-regime-filter) — drop-in Freqtrade entry gate (free key auto-provisioned)
+- [regime-trading-bot](https://github.com/Thordersonjg/regime-trading-bot) — Python position-sizing bot
+- [regime-dashboard](https://github.com/Thordersonjg/regime-dashboard) — single-file live HTML dashboard
+- [regime-webhook-alerts](https://github.com/Thordersonjg/regime-webhook-alerts) — forward regime-change alerts to Slack/Discord
+
+⭐ Star whichever helps — it points more traders here.
 
 ## License
 
